@@ -37,6 +37,8 @@ namespace TypeTreeDumper
         //This can be removed. I initially had it in for debugging, but it never got called.
         static LocalHook AssertImplementationDetour;
 
+        static LocalHook CheckLicenseActivatedDetour;
+
         static void AttachToParentConsole()
         {
             FreeConsole();
@@ -143,6 +145,13 @@ namespace TypeTreeDumper
                     AssertImplementationDetour.ThreadACL.SetExclusiveACL(Array.Empty<int>());
                 }
 
+                if (resolver.TryResolve("?CheckLicenseActivated@@YAXXZ", out void* checkLicenseAddress))
+                {
+                    // Force license check to always succeed
+                    CheckLicenseActivatedDetour = LocalHook.CreateUnmanaged((IntPtr)checkLicenseAddress, (IntPtr)(delegate* unmanaged[Cdecl]<void>)&CheckLicenseActivatedReplacement, IntPtr.Zero);
+                    CheckLicenseActivatedDetour.ThreadACL.SetExclusiveACL(Array.Empty<int>());
+                }
+
                 OnEngineInitialized += PluginManager.LoadPlugins;
                 OnEngineInitialized += ExecuteDumper;
                 ResumeThread((HANDLE)args.ThreadHandle);
@@ -224,6 +233,12 @@ namespace TypeTreeDumper
         {
             ((delegate* unmanaged[Cdecl]<void*, void>)AfterEverythingLoadedDetour.HookBypassAddress)(app);
             HandleEngineInitialization();
+        }
+
+        [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+        static void CheckLicenseActivatedReplacement()
+        {
+            Logger.Info("Checking license");
         }
 
         [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
