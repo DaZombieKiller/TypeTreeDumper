@@ -5,7 +5,7 @@ namespace Unity
 {
     public partial class TypeTree
     {
-        // Unity 2019.1 - 2019.2
+        // Unity 2019.1.0a10 - 2019.2
         unsafe class V2019_1 : PinnedTypeTree<V2019_1.TypeTree>, ITypeTreeImpl
         {
             public IReadOnlyList<byte> StringBuffer => Tree.Data->StringBuffer;
