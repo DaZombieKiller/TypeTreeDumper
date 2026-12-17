@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using System.Runtime.CompilerServices;
 using ManagedTypeTree = Unity.TypeTree;
 using System;
 using System.Text.RegularExpressions;
@@ -10,11 +9,9 @@ namespace Unity
 {
     public partial class TypeTree
     {
-        unsafe class V3_4 : ITypeTreeImpl
+        unsafe class V3_4 : PinnedTypeTree<V3_4.TypeTree>, ITypeTreeImpl
         {
             readonly delegate* unmanaged[Thiscall]<TypeTreeString*, sbyte*> s_CStr;
-
-            internal TypeTree Tree;
 
             public IReadOnlyList<byte> StringBuffer => m_StringBuffer;
 
@@ -33,18 +30,12 @@ namespace Unity
 
             public V3_4(ManagedTypeTree owner, SymbolResolver resolver)
             {
-                TypeTree tree;
                 var constructor = (delegate* unmanaged[Thiscall]<TypeTree*, void>)resolver.Resolve($"??0TypeTree@@QAE@XZ");
-                constructor(&tree);
-                Tree = tree;
+                fixed (TypeTree* tree = &Tree)
+                    constructor(tree);
 
                 s_CStr = (delegate* unmanaged[Thiscall]<TypeTreeString*, sbyte*>)resolver.ResolveFirstMatch(
                     new Regex(Regex.Escape("?c_str@?$basic_string@") + "*"));
-            }
-
-            public ref byte GetPinnableReference()
-            {
-                return ref Unsafe.As<TypeTree, byte>(ref Tree);
             }
 
             public void CreateNodes(ManagedTypeTree owner)
