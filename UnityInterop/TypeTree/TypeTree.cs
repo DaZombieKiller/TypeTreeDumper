@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace Unity
@@ -64,6 +65,19 @@ namespace Unity
         public IReadOnlyList<byte> StringBuffer => tree.StringBuffer;
 
         public IReadOnlyList<uint> ByteOffsets => tree.ByteOffsets;
+
+        abstract class PinnedTypeTree<T> where T : unmanaged
+        {
+            // Native TypeTrees can contain pointers to their own fields.
+            readonly T[] storage = GC.AllocateArray<T>(1, pinned: true);
+
+            protected ref T Tree => ref storage[0];
+
+            public ref byte GetPinnableReference()
+            {
+                return ref Unsafe.As<T, byte>(ref Tree);
+            }
+        }
 
         interface ITypeTreeImpl
         {

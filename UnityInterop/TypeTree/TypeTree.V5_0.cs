@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using System.Runtime.CompilerServices;
 using ManagedTypeTree = Unity.TypeTree;
 
 namespace Unity
@@ -8,10 +7,8 @@ namespace Unity
     public partial class TypeTree
     {
         // Unity 5.0 - 5.2
-        unsafe class V5_0 : ITypeTreeImpl
+        unsafe class V5_0 : PinnedTypeTree<V5_0.TypeTree>, ITypeTreeImpl
         {
-            internal TypeTree Tree;
-
             public IReadOnlyList<byte> StringBuffer => Tree.StringBuffer;
 
             public IReadOnlyList<TypeTreeNode> Nodes => m_Nodes;
@@ -25,15 +22,9 @@ namespace Unity
 
             public V5_0(ManagedTypeTree owner, SymbolResolver resolver)
             {
-                TypeTree tree;
                 var constructor = (delegate* unmanaged[Cdecl]<TypeTree*, void>)resolver.Resolve($"??0TypeTree@@Q{NameMangling.Ptr64}AA@XZ");
-                constructor(&tree);
-                Tree = tree;
-            }
-
-            public ref byte GetPinnableReference()
-            {
-                return ref Unsafe.As<TypeTree, byte>(ref Tree);
+                fixed (TypeTree* tree = &Tree)
+                    constructor(tree);
             }
 
             public void CreateNodes(ManagedTypeTree owner)

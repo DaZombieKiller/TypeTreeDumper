@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using System.Runtime.CompilerServices;
 using ManagedTypeTree = Unity.TypeTree;
 
 namespace Unity
@@ -9,10 +8,8 @@ namespace Unity
     public partial class TypeTree
     {
         // Unity 2023.1.0a2+
-        unsafe class V2023_1 : ITypeTreeImpl
+        unsafe class V2023_1 : PinnedTypeTree<V2023_1.TypeTree>, ITypeTreeImpl
         {
-            internal TypeTree Tree;
-
             public IReadOnlyList<byte> StringBuffer => Tree.Data->StringBuffer;
 
             public IReadOnlyList<uint> ByteOffsets => Tree.Data->ByteOffsets;
@@ -25,17 +22,11 @@ namespace Unity
             {
                 //var constructor = (delegate* unmanaged[Cdecl]<TypeTree*, MemLabelId*, void>)resolver.Resolve($"??0TypeTree@@Q{NameMangling.Ptr64}AA@A{NameMangling.Ptr64}BUMemLabelId@@@Z");
                 //MemLabelId label = MemLabelId.DefaultMemTypeTree_2020_2_6;
-                //TypeTree tree;
-                //constructor(&tree, &label);
-                //Tree = tree;
+                //fixed (TypeTree* tree = &Tree)
+                //    constructor(tree, &label);
 
                 //Strangely, the constructor seems unnecessary even though it's still present on this version.
                 Tree = default;
-            }
-
-            public ref byte GetPinnableReference()
-            {
-                return ref Unsafe.As<TypeTree, byte>(ref Tree);
             }
 
             public void CreateNodes(ManagedTypeTree owner)
