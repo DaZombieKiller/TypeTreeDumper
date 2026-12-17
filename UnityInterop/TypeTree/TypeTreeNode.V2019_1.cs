@@ -5,7 +5,7 @@ namespace Unity
 {
     public partial class TypeTreeNode
     {
-        // 2019.1+
+        // 2019.1.0a10+
         internal unsafe class V2019_1 : ITypeTreeNodeImpl
         {
             internal TypeTreeNode Node;

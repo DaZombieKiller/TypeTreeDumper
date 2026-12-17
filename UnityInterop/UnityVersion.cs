@@ -88,6 +88,10 @@ namespace Unity
 
         public static readonly UnityVersion Unity2019_1 = new UnityVersion(2019, 1);
 
+        public static readonly UnityVersion Unity2019_1_0a9 = new UnityVersion(2019, 1, 0, 'a', 9);
+
+        public static readonly UnityVersion Unity2019_1_0a10 = new UnityVersion(2019, 1, 0, 'a', 10);
+
         public static readonly UnityVersion Unity2019_2 = new UnityVersion(2019, 2);
 
         public static readonly UnityVersion Unity2019_3 = new UnityVersion(2019, 3);

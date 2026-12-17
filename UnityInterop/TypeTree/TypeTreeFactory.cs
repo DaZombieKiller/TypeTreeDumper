@@ -15,7 +15,7 @@ namespace Unity
 
         readonly delegate* unmanaged[Cdecl]<void*, void*, TransferInstructionFlags, void> generateTypeTree;
 
-        bool HasGetTypeTree => version.Major >= 2019;
+        bool HasGetTypeTree => version >= UnityVersion.Unity2019_1_0a9;
 
         public TypeTreeFactory(UnityVersion version, CommonString strings, SymbolResolver resolver)
         {

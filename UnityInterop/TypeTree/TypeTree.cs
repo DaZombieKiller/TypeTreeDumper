@@ -21,7 +21,7 @@ namespace Unity
                 tree = new V4_0(this, resolver);
             else if (version < UnityVersion.Unity5_3)
                 tree = new V5_0(this, resolver);
-            else if (version < UnityVersion.Unity2019_1)
+            else if (version < UnityVersion.Unity2019_1_0a10)
                 tree = new V5_3(this, resolver);
             else if (version < UnityVersion.Unity2019_3)
                 tree = new V2019_1(this, resolver);
