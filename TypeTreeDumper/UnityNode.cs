@@ -9,7 +9,6 @@ namespace TypeTreeDumper
         public string Name { get; set; }
         internal byte Level { get; set; }
         public int ByteSize { get; set; }
-        internal int Index { get; set; }
         public short Version { get; set; }
         public byte TypeFlags { get; set; }
         public uint MetaFlag { get; set; }
@@ -27,7 +26,6 @@ namespace TypeTreeDumper
             TypeName = treeNode.TypeName;
             Name = treeNode.Name;
             ByteSize = treeNode.ByteSize;
-            Index = treeNode.Index;
             Version = treeNode.Version;
             TypeFlags = (byte)treeNode.TypeFlags;
             MetaFlag = (uint)treeNode.MetaFlag;
