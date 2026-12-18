@@ -1,16 +1,16 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <RootNamespace>TypeTreeDumper</RootNamespace>
-    <TargetFramework>net6.0-windows</TargetFramework>
+    <TargetFramework>net11.0-windows</TargetFramework>
     <LangVersion>latest</LangVersion>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
     <EnableDynamicLoading>true</EnableDynamicLoading>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="AsmResolver.Symbols.Pdb" Version="5.4.0" />
+    <PackageReference Include="AsmResolver.Symbols.Pdb" Version="6.1.0" />
     <PackageReference Include="EasyHook" Version="2.7.7097" />
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="TerraFX.Interop.Windows" Version="10.0.20348" />
     <ProjectReference Include="..\UnityInterop\UnityInterop.csproj" />
     <ProjectReference Include="..\TypeTreeDumper.Loader\TypeTreeDumper.Loader.csproj" />
