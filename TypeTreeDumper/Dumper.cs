@@ -1,9 +1,10 @@
-﻿using Newtonsoft.Json;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.Encodings.Web;
+using System.Text.Json;
 using Unity;
 
 namespace TypeTreeDumper
@@ -232,12 +233,16 @@ namespace TypeTreeDumper
         static void ExportInfoJson(UnityInfo info)
         {
             Logger.Info("Writing information json...");
-            using var sw = new StreamWriter(Path.Combine(Options.OutputDirectory, "info.json"))
+            using var stream = File.Create(Path.Combine(Options.OutputDirectory, "info.json"));
+            JsonSerializer.Serialize(stream, info, new JsonSerializerOptions
             {
-                NewLine = "\n"
-            };
-            using var jw = new JsonTextWriter(sw) { Indentation = 1, IndentChar = '\t' };
-            new JsonSerializer { Formatting = Formatting.Indented }.Serialize(jw, info);
+                WriteIndented = true,
+                IndentCharacter = '\t',
+                IndentSize = 1,
+                NewLine = "\n",
+                Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+                MaxDepth = int.MaxValue
+            });
         }
     }
 }
