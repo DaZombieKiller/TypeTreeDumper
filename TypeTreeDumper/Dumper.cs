@@ -51,7 +51,10 @@ namespace TypeTreeDumper
         static void ExportRTTI(UnityInfo info)
         {
             Logger.Info("Writing RTTI...");
-            using var tw = new StreamWriter(Path.Combine(Options.OutputDirectory, "RTTI.dump"));
+            using var tw = new StreamWriter(Path.Combine(Options.OutputDirectory, "RTTI.dump"))
+            {
+                NewLine = "\n"
+            };
             foreach (var type in info.Classes.OrderBy(x => x.TypeID))
             {
                 tw.WriteLine($"PersistentTypeID {type.TypeID}");
@@ -81,7 +84,10 @@ namespace TypeTreeDumper
         static void ExportClassesJson(UnityInfo info)
         {
             Logger.Info("Writing classes.json...");
-            using var tw = new StreamWriter(Path.Combine(Options.OutputDirectory, "classes.json"));
+            using var tw = new StreamWriter(Path.Combine(Options.OutputDirectory, "classes.json"))
+            {
+                NewLine = "\n"
+            };
             tw.WriteLine("{");
 
             IEnumerable<string> entries = from type in info.Classes.OrderBy(x => (int)x.TypeID) select $"  \"{(int)type.TypeID}\": \"{type.Name}\"";
@@ -163,7 +169,10 @@ namespace TypeTreeDumper
         static void ExportStructDump(UnityInfo info, string fileName, bool isRelease)
         {
             Logger.Info("Writing structure information dump...");
-            using var tw = new StreamWriter(Path.Combine(Options.OutputDirectory, fileName));
+            using var tw = new StreamWriter(Path.Combine(Options.OutputDirectory, fileName))
+            {
+                NewLine = "\n"
+            };
 
             int typeCount = 0;
             foreach (var type in info.Classes.OrderBy(x => (int)x.TypeID))
@@ -223,7 +232,10 @@ namespace TypeTreeDumper
         static void ExportInfoJson(UnityInfo info)
         {
             Logger.Info("Writing information json...");
-            using var sw = new StreamWriter(Path.Combine(Options.OutputDirectory, "info.json"));
+            using var sw = new StreamWriter(Path.Combine(Options.OutputDirectory, "info.json"))
+            {
+                NewLine = "\n"
+            };
             using var jw = new JsonTextWriter(sw) { Indentation = 1, IndentChar = '\t' };
             new JsonSerializer { Formatting = Formatting.Indented }.Serialize(jw, info);
         }
