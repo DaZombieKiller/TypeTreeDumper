@@ -15,8 +15,6 @@ namespace TypeTreeDumper
         public string Base { get; set; }
         public List<string> Derived { get; set; }
         public uint DescendantCount { get; set; }
-        public int Size { get; set; }
-        public uint TypeIndex { get; set; }
         public bool IsAbstract { get; set; }
         public bool IsSealed { get; set; }
         public bool IsEditorOnly { get; set; }
@@ -35,8 +33,6 @@ namespace TypeTreeDumper
             Base = runtimeType.Base?.Name ?? "";
             Derived = runtimeType.Derived.ConvertAll(d => d?.Name ?? "");
             DescendantCount = runtimeType.DescendantCount;
-            Size = runtimeType.Size;
-            TypeIndex = runtimeType.TypeIndex;
             IsAbstract = runtimeType.IsAbstract;
             IsSealed = runtimeType.IsSealed;
             IsEditorOnly = runtimeType.IsEditorOnly;
