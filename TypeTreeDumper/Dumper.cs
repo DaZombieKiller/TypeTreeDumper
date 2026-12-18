@@ -34,7 +34,7 @@ namespace TypeTreeDumper
             }
             if (options.ExportBinaryDump)
             {
-                if (engine.Version >= UnityVersion.Unity5_0)
+                if (!engine.CommonString.IsEmpty)
                 {
                     ExportStringData(engine.CommonString);
                 }

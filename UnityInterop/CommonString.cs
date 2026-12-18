@@ -9,6 +9,20 @@ namespace Unity
 
         public sbyte* BufferEnd { get; }
 
+        public int Length
+        {
+            get
+            {
+                if (BufferBegin == null || BufferEnd == null)
+                    return 0;
+
+                int length = (int)(BufferEnd - BufferBegin - 1);
+                return int.Max(length, 0);
+            }
+        }
+
+        public bool IsEmpty => Length == 0;
+
         public CommonString(SymbolResolver resolver)
         {
             if (resolver.TryResolve($"?BufferBegin@CommonString@Unity@@3Q{NameMangling.Ptr64}BD{NameMangling.Ptr64}B", out void* begin))
@@ -18,14 +32,12 @@ namespace Unity
                 BufferEnd = *(sbyte**)end;
         }
 
-        public unsafe ReadOnlySpan<byte> GetData()
+        public ReadOnlySpan<byte> GetData()
         {
-            if (BufferBegin == null || BufferEnd == null)
-                return ReadOnlySpan<byte>.Empty;
+            if (IsEmpty)
+                return [];
 
-            var source = (byte*)BufferBegin;
-            var length = (byte*)BufferEnd - source - 1;
-            return new ReadOnlySpan<byte>(source, (int)length);
+            return new ReadOnlySpan<byte>((byte*)BufferBegin, Length);
         }
     }
 }
