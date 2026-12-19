@@ -21,9 +21,13 @@
 
         readonly delegate* unmanaged[Cdecl]<int, int, void*, ObjectCreationMode, void*> s_ProduceV3_4;
 
-        readonly delegate* unmanaged[Cdecl]<int, int, MemLabelId, ObjectCreationMode, void*> s_ProduceV3_5;
+        readonly delegate* unmanaged[Cdecl]<int, int, MemLabelId, ObjectCreationMode, void*> s_ProduceV3_5__32;
 
-        readonly delegate* unmanaged[Cdecl]<byte*, int, MemLabelId, ObjectCreationMode, void*> s_ProduceV5_5;
+        readonly delegate* unmanaged[Cdecl]<int, int, MemLabelId*, ObjectCreationMode, void*> s_ProduceV3_5__64;
+
+        readonly delegate* unmanaged[Cdecl]<byte*, int, MemLabelId, ObjectCreationMode, void*> s_ProduceV5_5__32;
+
+        readonly delegate* unmanaged[Cdecl]<byte*, int, MemLabelId*, ObjectCreationMode, void*> s_ProduceV5_5__64;
 
         readonly delegate* unmanaged[Cdecl]<byte*, byte*, int, MemLabelId, ObjectCreationMode, void*> s_ProduceV2017_2;
 
@@ -57,9 +61,21 @@
             if (version < UnityVersion.Unity3_5)
                 s_ProduceV3_4 = (delegate* unmanaged[Cdecl]<int, int, void*, ObjectCreationMode, void*>)resolver.Resolve($"?Produce@Object@@SAP{NameMangling.Ptr64}AV1@HHP{NameMangling.Ptr64}AVBaseAllocator@@W4ObjectCreationMode@@@Z");
             else if (version < UnityVersion.Unity5_5)
-                s_ProduceV3_5 = (delegate* unmanaged[Cdecl]<int, int, MemLabelId, ObjectCreationMode, void*>)resolver.Resolve($"?Produce@Object@@SAP{NameMangling.Ptr64}AV1@HHUMemLabelId@@W4ObjectCreationMode@@@Z");
+            {
+                var address = resolver.Resolve($"?Produce@Object@@SAP{NameMangling.Ptr64}AV1@HHUMemLabelId@@W4ObjectCreationMode@@@Z");
+                if (System.Environment.Is64BitProcess)
+                    s_ProduceV3_5__64 = (delegate* unmanaged[Cdecl]<int, int, MemLabelId*, ObjectCreationMode, void*>)address;
+                else
+                    s_ProduceV3_5__32 = (delegate* unmanaged[Cdecl]<int, int, MemLabelId, ObjectCreationMode, void*>)address;
+            }
             else if (version < UnityVersion.Unity2017_2)
-                s_ProduceV5_5 = (delegate* unmanaged[Cdecl]<byte*, int, MemLabelId, ObjectCreationMode, void*>)resolver.Resolve($"?Produce@Object@@SAP{NameMangling.Ptr64}AV1@P{NameMangling.Ptr64}BVType@Unity@@HUMemLabelId@@W4ObjectCreationMode@@@Z");
+            {
+                var address = resolver.Resolve($"?Produce@Object@@SAP{NameMangling.Ptr64}AV1@P{NameMangling.Ptr64}BVType@Unity@@HUMemLabelId@@W4ObjectCreationMode@@@Z");
+                if (System.Environment.Is64BitProcess)
+                    s_ProduceV5_5__64 = (delegate* unmanaged[Cdecl]<byte*, int, MemLabelId*, ObjectCreationMode, void*>)address;
+                else
+                    s_ProduceV5_5__32 = (delegate* unmanaged[Cdecl]<byte*, int, MemLabelId, ObjectCreationMode, void*>)address;
+            }
             else
             {
                 // https://github.com/DaZombieKiller/TypeTreeDumper/issues/42
@@ -130,12 +146,34 @@
             }
             else if (version < UnityVersion.Unity5_5)
             {
-                ptr = s_ProduceV3_5((int)type.PersistentTypeID, instanceID, *kMemBaseObject, creationMode);
+                if (System.Environment.Is64BitProcess)
+                {
+                    // Win64 passes this by-value struct indirectly through an aligned stack copy.
+                    MemLabelId* label = stackalloc MemLabelId[1];
+                    *label = *kMemBaseObject;
+                    ptr = s_ProduceV3_5__64((int)type.PersistentTypeID, instanceID, label, creationMode);
+                }
+                else
+                {
+                    ptr = s_ProduceV3_5__32((int)type.PersistentTypeID, instanceID, *kMemBaseObject, creationMode);
+                }
             }
             else if (version < UnityVersion.Unity2017_2)
             {
                 fixed (byte* typePtr = &type.GetPinnableReference())
-                    ptr = s_ProduceV5_5(typePtr, instanceID, *kMemBaseObject, creationMode);
+                {
+                    if (System.Environment.Is64BitProcess)
+                    {
+                        // Win64 passes this by-value struct indirectly through an aligned stack copy.
+                        MemLabelId* label = stackalloc MemLabelId[1];
+                        *label = *kMemBaseObject;
+                        ptr = s_ProduceV5_5__64(typePtr, instanceID, label, creationMode);
+                    }
+                    else
+                    {
+                        ptr = s_ProduceV5_5__32(typePtr, instanceID, *kMemBaseObject, creationMode);
+                    }
+                }
             }
             else
             {
