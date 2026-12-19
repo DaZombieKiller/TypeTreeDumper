@@ -186,12 +186,7 @@ namespace TypeTreeDumper
 
             if (resolver.TryResolve($"?GameEngineVersion@PlatformWrapper@UnityEngine@@SAP{NameMangling.Ptr64}BDXZ", out *(void**)&GetUnityVersion))
             {
-                var ParseUnityVersion = (delegate* unmanaged[Cdecl]<UnityVersion*, sbyte*, void>)resolver.Resolve(
-                    $"??0UnityVersion@@Q{NameMangling.Ptr64}AA@P{NameMangling.Ptr64}BD@Z",
-                    $"??0UnityVersion@@QAE@P{NameMangling.Ptr64}BD@Z"
-                );
-
-                ParseUnityVersion(&version, GetUnityVersion());
+                version = new UnityVersion(Marshal.PtrToStringAnsi((IntPtr)GetUnityVersion()));
             }
             else
             {
