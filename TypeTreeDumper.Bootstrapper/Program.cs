@@ -60,6 +60,7 @@ namespace TypeTreeDumper
             var projectDirectory = Path.Combine(System.AppContext.BaseDirectory, "DummyProjects", "DummyProject-" + version.FileVersion);
             var commandLineArgs  = new List<string>
             {
+                options.UnityExePath,
                 "-nographics",
                 "-batchmode",
                 "-logFile", Path.Combine(System.AppContext.BaseDirectory, "Log.txt")
