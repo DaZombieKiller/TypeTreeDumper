@@ -145,10 +145,15 @@ namespace TypeTreeDumper
                     AssertImplementationDetour.ThreadACL.SetExclusiveACL(Array.Empty<int>());
                 }
 
+                // Force license check to always succeed
                 if (resolver.TryResolve("?CheckLicenseActivated@@YAXXZ", out void* checkLicenseAddress))
                 {
-                    // Force license check to always succeed
                     CheckLicenseActivatedDetour = LocalHook.CreateUnmanaged((IntPtr)checkLicenseAddress, (IntPtr)(delegate* unmanaged[Cdecl]<void>)&CheckLicenseActivatedReplacement, IntPtr.Zero);
+                    CheckLicenseActivatedDetour.ThreadACL.SetExclusiveACL(Array.Empty<int>());
+                }
+                else if (resolver.TryResolve("?CheckLicenseActivated@Module@Licensing@@IEAAXXZ", out checkLicenseAddress))
+                {
+                    CheckLicenseActivatedDetour = LocalHook.CreateUnmanaged((IntPtr)checkLicenseAddress, (IntPtr)(delegate* unmanaged[Cdecl]<void*, void>)&CheckLicenseActivatedReplacement, IntPtr.Zero);
                     CheckLicenseActivatedDetour.ThreadACL.SetExclusiveACL(Array.Empty<int>());
                 }
 
@@ -232,6 +237,12 @@ namespace TypeTreeDumper
 
         [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
         static void CheckLicenseActivatedReplacement()
+        {
+            Logger.Info("Checking license");
+        }
+
+        [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+        static void CheckLicenseActivatedReplacement(void* @this)
         {
             Logger.Info("Checking license");
         }
